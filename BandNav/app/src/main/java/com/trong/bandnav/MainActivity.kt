@@ -142,7 +142,7 @@ class MainActivity : Activity() {
 
         val variants = listOf<Pair<String, () -> Unit>>(
             "A (category navigation)" to {
-                BandNotifier(this).post("A ↱ 200 m · Trần Duy Hưng")
+                BandNotifier(this).post("↱ PHẢI 200m", "Trần Duy Hưng")
             },
             "B (thường, id mới, không cancel)" to {
                 nm.notify(5002, android.app.Notification.Builder(this, BandNotifier.CHANNEL_ID)
