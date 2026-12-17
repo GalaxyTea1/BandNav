@@ -10,18 +10,18 @@ data class NavStep(
     val street: String?
 )
 
-enum class Turn(val arrow: String) {
-    STRAIGHT("↑"),
-    SLIGHT_LEFT("↖"),
-    SLIGHT_RIGHT("↗"),
-    LEFT("↰"),
-    RIGHT("↱"),
-    SHARP_LEFT("⬑"),
-    SHARP_RIGHT("⬏"),
-    UTURN("⤺"),
-    ROUNDABOUT("⟳"),
-    ARRIVE("◎"),
-    UNKNOWN("•")
+enum class Turn(val arrow: String, val label: String) {
+    STRAIGHT("↑", "THẲNG"),
+    SLIGHT_LEFT("↖", "CHẾCH TRÁI"),
+    SLIGHT_RIGHT("↗", "CHẾCH PHẢI"),
+    LEFT("↰", "TRÁI"),
+    RIGHT("↱", "PHẢI"),
+    SHARP_LEFT("⬑", "GẮT TRÁI"),
+    SHARP_RIGHT("⬏", "GẮT PHẢI"),
+    UTURN("⤺", "QUAY ĐẦU"),
+    ROUNDABOUT("⟳", "VÒNG XUYẾN"),
+    ARRIVE("◎", "ĐẾN NƠI"),
+    UNKNOWN("•", "")
 }
 
 /**
