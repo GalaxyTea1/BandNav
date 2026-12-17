@@ -53,24 +53,32 @@ class BandNotifier(private val context: Context) {
         lastBucket = bucket
         lastSentAt = now
 
-        val line = format(step)
-        post(line)
-        return line
+        post(title(step), body(step))
+        return format(step)
     }
 
-    fun format(step: NavStep): String = buildString {
+    /** Dòng to: hướng + khoảng cách (luôn ngắn để không bị cắt). */
+    fun title(step: NavStep): String = buildString {
         append(step.turn.arrow)
-        step.distanceText?.let { append(' ').append(it) }
-        step.street?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
+        if (step.turn.label.isNotEmpty()) append(' ').append(step.turn.label)
+        step.distanceText?.let { append(' ').append(it.replace(" ", "")) } // "200 m" → "200m"
     }
 
-    fun post(line: String) {
+    /** Dòng nhỏ: tên đường. */
+    fun body(step: NavStep): String = step.street?.takeIf { it.isNotBlank() } ?: ""
+
+    fun format(step: NavStep): String = title(step) + (body(step).takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
+
+    fun post(title: String, body: String = "") {
         // Xóa thông báo cũ để danh sách trên band không bị chồng nhiều dòng.
         nm.cancel(NOTIF_ID)
+        val full = if (body.isEmpty()) title else "$title · $body"
         val n = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle(line)          // band thường hiện title to nhất → để luôn cả chỉ dẫn ở đây
-            .setContentText("BandNav")
+            .setContentTitle(title)         // dòng to: "↱ PHẢI 200m"
+            .setContentText(body)           // dòng nhỏ: tên đường
+            .setTicker(full)
+            .setStyle(Notification.BigTextStyle().bigText(body))
             .setCategory(Notification.CATEGORY_NAVIGATION)
             .setAutoCancel(true)
             .setOngoing(false)              // thông báo "ongoing" thường KHÔNG được chuyển sang band
