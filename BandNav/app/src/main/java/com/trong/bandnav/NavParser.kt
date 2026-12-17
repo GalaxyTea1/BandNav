@@ -10,18 +10,20 @@ data class NavStep(
     val street: String?
 )
 
+// Chỉ dùng mũi tên trong khối U+2190–2199 (← ↑ → ↓ ↖ ↗ ↘ ↙): font của Honor Band 9 có sẵn khối này.
+// Các mũi tên như ↰ ↱ ⤺ ⟳ không hiển thị được trên band nên thay bằng ký tự ASCII.
 enum class Turn(val arrow: String, val label: String) {
     STRAIGHT("↑", "THẲNG"),
     SLIGHT_LEFT("↖", "CHẾCH TRÁI"),
     SLIGHT_RIGHT("↗", "CHẾCH PHẢI"),
-    LEFT("↰", "TRÁI"),
-    RIGHT("↱", "PHẢI"),
-    SHARP_LEFT("⬑", "GẮT TRÁI"),
-    SHARP_RIGHT("⬏", "GẮT PHẢI"),
-    UTURN("⤺", "QUAY ĐẦU"),
-    ROUNDABOUT("⟳", "VÒNG XUYẾN"),
-    ARRIVE("◎", "ĐẾN NƠI"),
-    UNKNOWN("•", "")
+    LEFT("←", "TRÁI"),
+    RIGHT("→", "PHẢI"),
+    SHARP_LEFT("↙", "GẮT TRÁI"),
+    SHARP_RIGHT("↘", "GẮT PHẢI"),
+    UTURN("↓", "QUAY ĐẦU"),
+    ROUNDABOUT("O", "VÒNG XUYẾN"),
+    ARRIVE("*", "ĐẾN NƠI"),
+    UNKNOWN("-", "")
 }
 
 /**
