@@ -42,10 +42,7 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
         root.addView(button("2. Cho phép app đăng thông báo") { requestPostPermission() })
-        root.addView(button("3. Gửi thử 1 thông báo lên band") {
-            BandNotifier(this).post("↱ 200 m · Trần Duy Hưng")
-            AppLog.add("→ band (test): ↱ 200 m · Trần Duy Hưng")
-        })
+        root.addView(button("3. Chẩn đoán: bấm rồi KHÓA MÀN HÌNH ngay (gửi 3 kiểu)") { diagnose() })
         root.addView(button("4. Giả lập một chuyến đi (không cần Google Maps)") { simulate() })
 
         root.addView(Switch(this).apply {
@@ -131,6 +128,47 @@ class MainActivity : Activity() {
                 AppLog.add(if (sent != null) "→ band: $sent" else "  (bỏ qua: $title)")
                 if (i == fake.lastIndex) simRunning = false
             }, i * 5000L)  // > MIN_INTERVAL_MS để thấy rõ việc lọc theo mốc
+        }
+    }
+
+    /**
+     * Gửi 3 kiểu thông báo khác nhau, cách nhau 8 giây, để xem Honor Health chuyển kiểu nào sang band.
+     * Kiểu A = giống app đang dùng. B = thông báo "thường" nhất. C = kiểu tin nhắn có ticker.
+     */
+    private fun diagnose() {
+        BandNotifier(this) // đảm bảo kênh thông báo đã được tạo
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        AppLog.add("⏳ Khóa màn hình ngay! 8 giây nữa bắt đầu gửi A, B, C")
+
+        val variants = listOf<Pair<String, () -> Unit>>(
+            "A (category navigation)" to {
+                BandNotifier(this).post("A ↱ 200 m · Trần Duy Hưng")
+            },
+            "B (thường, id mới, không cancel)" to {
+                nm.notify(5002, android.app.Notification.Builder(this, BandNotifier.CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.ic_dialog_map)
+                    .setContentTitle("B Rẽ phải 200m")
+                    .setContentText("Trần Duy Hưng")
+                    .setAutoCancel(true)
+                    .build())
+            },
+            "C (kiểu tin nhắn + ticker)" to {
+                nm.notify(5003, android.app.Notification.Builder(this, BandNotifier.CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.ic_dialog_email)
+                    .setContentTitle("C BandNav")
+                    .setContentText("Rẽ phải 200m vào Trần Duy Hưng")
+                    .setTicker("Rẽ phải 200m vào Trần Duy Hưng")
+                    .setCategory(android.app.Notification.CATEGORY_MESSAGE)
+                    .setStyle(android.app.Notification.BigTextStyle().bigText("Rẽ phải 200m vào Trần Duy Hưng"))
+                    .setAutoCancel(true)
+                    .build())
+            }
+        )
+        variants.forEachIndexed { i, (name, send) ->
+            handler.postDelayed({
+                send()
+                AppLog.add("→ đã gửi kiểu $name")
+            }, 8000L + i * 8000L)
         }
     }
 
