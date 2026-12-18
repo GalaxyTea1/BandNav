@@ -16,10 +16,10 @@ object AppLog {
     private val main = Handler(Looper.getMainLooper())
     var listener: (() -> Unit)? = null
 
-    @Synchronized fun add(s: String) { push(lines, s, 60) }
+    @Synchronized fun add(s: String) { push(lines, s, 150) }
     @Synchronized fun raw(s: String) {
         if (rawLines.lastOrNull()?.endsWith(s) == true) return // bỏ bản trùng liên tiếp
-        push(rawLines, s, 15)
+        push(rawLines, s, 80)
     }
 
     @Synchronized fun events(): List<String> = lines.toList().asReversed()

@@ -13,13 +13,15 @@ class BandNotifier(private val context: Context) {
 
     companion object {
         const val CHANNEL_ID = "band_nav"
-        private const val NOTIF_ID = 4201
+        // Luân phiên 2 ID: Honor Health có thể coi "cập nhật cùng ID" là bản cũ và không chuyển sang band.
+        private val NOTIF_IDS = intArrayOf(4201, 4202)
 
         // Các mốc khoảng cách (m). Bắn thông báo khi vượt qua một mốc mới.
-        private val BUCKETS = intArrayOf(1000, 500, 200, 50)
+        // 100 m và 30 m giúp báo kịp lúc khi đi bộ; nếu đi xe máy thấy muộn thì nâng lên (ví dụ 300, 150, 60).
+        private val BUCKETS = intArrayOf(500, 200, 100, 30)
 
         // Khoảng cách tối thiểu giữa 2 lần rung, trừ khi đổi hướng rẽ.
-        private const val MIN_INTERVAL_MS = 4000L
+        private const val MIN_INTERVAL_MS = 2500L
     }
 
     private val nm = context.getSystemService(NotificationManager::class.java)
@@ -28,6 +30,7 @@ class BandNotifier(private val context: Context) {
     private var lastStreet: String? = null
     private var lastBucket: Int = Int.MAX_VALUE
     private var lastSentAt = 0L
+    private var idIndex = 0
 
     init {
         val ch = NotificationChannel(CHANNEL_ID, "Chỉ đường trên band", NotificationManager.IMPORTANCE_HIGH)
@@ -70,24 +73,29 @@ class BandNotifier(private val context: Context) {
     fun format(step: NavStep): String = title(step) + (body(step).takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
 
     fun post(title: String, body: String = "") {
-        // Xóa thông báo cũ để danh sách trên band không bị chồng nhiều dòng.
-        nm.cancel(NOTIF_ID)
         val full = if (body.isEmpty()) title else "$title · $body"
+        val newId = NOTIF_IDS[idIndex]
+        val oldId = NOTIF_IDS[1 - idIndex]
+        idIndex = 1 - idIndex
+
         val n = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle(title)         // dòng to: "↱ PHẢI 200m"
+            .setContentTitle(title)         // dòng to: "→ PHẢI 200m"
             .setContentText(body)           // dòng nhỏ: tên đường
             .setTicker(full)
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setCategory(Notification.CATEGORY_NAVIGATION)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
             .setAutoCancel(true)
             .setOngoing(false)              // thông báo "ongoing" thường KHÔNG được chuyển sang band
             .build()
-        nm.notify(NOTIF_ID, n)
+        nm.notify(newId, n)                 // đăng cái MỚI trước (ID khác) → Honor Health thấy là thông báo mới
+        nm.cancel(oldId)                    // rồi mới xóa cái cũ, để danh sách không chồng dòng
     }
 
     fun clear() {
-        nm.cancel(NOTIF_ID)
+        NOTIF_IDS.forEach { nm.cancel(it) }
         lastTurn = null; lastStreet = null; lastBucket = Int.MAX_VALUE; lastSentAt = 0L
     }
 

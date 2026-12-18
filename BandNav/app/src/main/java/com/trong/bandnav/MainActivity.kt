@@ -45,6 +45,8 @@ class MainActivity : Activity() {
         root.addView(button("3. Chẩn đoán: bấm rồi KHÓA MÀN HÌNH ngay (gửi 3 kiểu)") { diagnose() })
         root.addView(button("4. Giả lập một chuyến đi (không cần Google Maps)") { simulate() })
 
+        root.addView(button("5. Sao chép toàn bộ log (để dán gửi Claude)") { copyLog() })
+
         root.addView(Switch(this).apply {
             text = "Bật chuyển chỉ đường sang band"
             isChecked = AppLog.enabled
@@ -142,12 +144,12 @@ class MainActivity : Activity() {
 
         val variants = listOf<Pair<String, () -> Unit>>(
             "A (category navigation)" to {
-                BandNotifier(this).post("↱ PHẢI 200m", "Trần Duy Hưng")
+                BandNotifier(this).post("→ PHẢI 200m", "Trần Duy Hưng")
             },
             "B (thường, id mới, không cancel)" to {
                 nm.notify(5002, android.app.Notification.Builder(this, BandNotifier.CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_dialog_map)
-                    .setContentTitle("B Rẽ phải 200m")
+                    .setContentTitle("B → Rẽ phải 200m")
                     .setContentText("Trần Duy Hưng")
                     .setAutoCancel(true)
                     .build())
@@ -170,6 +172,18 @@ class MainActivity : Activity() {
                 AppLog.add("→ đã gửi kiểu $name")
             }, 8000L + i * 8000L)
         }
+    }
+
+    private fun copyLog() {
+        val text = buildString {
+            appendLine("=== SỰ KIỆN ===")
+            AppLog.events().asReversed().forEach { appendLine(it) }
+            appendLine("=== THÔNG BÁO GỐC ===")
+            AppLog.raws().asReversed().forEach { appendLine(it) }
+        }
+        val cb = getSystemService(android.content.ClipboardManager::class.java)
+        cb.setPrimaryClip(android.content.ClipData.newPlainText("BandNav log", text))
+        android.widget.Toast.makeText(this, "Đã sao chép log", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
